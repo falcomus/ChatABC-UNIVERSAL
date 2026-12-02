@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ChatABC.csproj" />
+  <Project Path="ChatABC.Tests/ChatABC.Tests.csproj" />
+</Solution>

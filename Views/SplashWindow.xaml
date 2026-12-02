@@ -1,0 +1,58 @@
+<Window
+    x:Class="ChatABC.Views.SplashWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="820"
+    Height="480"
+    AllowsTransparency="True"
+    Background="Transparent"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Manual"
+    Topmost="True"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None">
+    <Border
+        Padding="1"
+        Background="#FF6C8E3D"
+        BorderBrush="Transparent"
+        BorderThickness="6"
+        CornerRadius="18">
+        <Border.Effect>
+            <DropShadowEffect
+                BlurRadius="35"
+                Direction="270"
+                Opacity="0.26"
+                ShadowDepth="10" />
+        </Border.Effect>
+
+        <Border
+            Padding="20"
+            Background="#0E6B45"
+            BorderBrush="#22000000"
+            BorderThickness="1"
+            CornerRadius="16">
+            <Grid ClipToBounds="True">
+                <Image Source="/Assets/Branding/Splash.png" Stretch="Uniform" />
+
+
+                <Border
+                    Width="280"
+                    Height="16"
+                    Margin="0,0,0,65"
+                    Padding="10 0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Background="#0E6B45"
+                    CornerRadius="7">
+                    <ProgressBar
+                        Height="4"
+                        Background="#FF8EE51A"
+                        BorderThickness="0"
+                        IsIndeterminate="True" />
+                </Border>
+
+            </Grid>
+        </Border>
+    </Border>
+</Window>

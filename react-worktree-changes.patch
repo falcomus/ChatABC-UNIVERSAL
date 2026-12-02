@@ -1,0 +1,313 @@
+diff --git a/ChatABC.Tests/GitPublishServiceTests.cs b/ChatABC.Tests/GitPublishServiceTests.cs
+index 28e8a9b..e943697 100644
+--- a/ChatABC.Tests/GitPublishServiceTests.cs
++++ b/ChatABC.Tests/GitPublishServiceTests.cs
+@@ -8,6 +8,52 @@ namespace ChatABC.Tests;
+ [TestClass]
+ public sealed class GitPublishServiceTests
+ {
++    private readonly List<string> _temporaryRepositories = new();
++
++    [TestCleanup]
++    public void CleanupRepositories()
++    {
++        var failures = new List<Exception>();
++        foreach (var path in _temporaryRepositories)
++        {
++            try { DeleteRepository(path); }
++            catch (Exception exception) { failures.Add(new IOException($"Cleanup failed for {path}", exception)); }
++        }
++
++        if (failures.Count > 0) throw new AggregateException("Test repository cleanup failed.", failures);
++    }
++
++    private static void DeleteRepository(string path)
++    {
++        if (!Directory.Exists(path)) return;
++        var directory = new DirectoryInfo(path);
++        if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
++        {
++            directory.Delete();
++            return;
++        }
++
++        foreach (var entry in directory.EnumerateFileSystemInfos())
++        {
++            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
++            {
++                entry.Delete();
++            }
++            else if (entry is DirectoryInfo)
++            {
++                DeleteRepository(entry.FullName);
++            }
++            else
++            {
++                entry.Attributes &= ~FileAttributes.ReadOnly;
++                entry.Delete();
++            }
++        }
++
++        directory.Attributes &= ~FileAttributes.ReadOnly;
++        directory.Delete();
++    }
++
+     [TestMethod]
+     public void Parser_RecognizesOnlyDocumentedGitPublishSyntax()
+     {
+@@ -81,30 +127,30 @@ public sealed class GitPublishServiceTests
+     public async Task Preview_IsReadOnly_AndBlocksPreexistingIndexAndSecrets()
+     {
+         var root = CreateRepository();
+-        try
++        Git(root, "remote", "add", "origin", root);
++        Assert.AreEqual(root, Git(root, "remote", "get-url", "origin"));
+         {
+-            await File.WriteAllTextAsync(Path.Combine(root, "Demo.txt"), "changed");
+-            var workspace = Workspace(root);
+-            var request = new GitPublishRequest("ABC-GIT", new[] { "Demo.txt" }, "Demo", "origin", "main");
+-            var beforeHead = Git(root, "rev-parse", "HEAD");
+-            var preview = await new GitPublishService().CreatePreviewAsync(workspace, request);
+-            Assert.IsTrue(preview.IsAllowed, preview.Message);
+-            Assert.AreEqual(beforeHead, Git(root, "rev-parse", "HEAD"));
+-            Assert.AreEqual(string.Empty, Git(root, "diff", "--cached", "--name-only"));
+-
+-            Git(root, "add", "Demo.txt");
+-            var blocked = await new GitPublishService().CreatePreviewAsync(workspace, request);
+-            Assert.IsFalse(blocked.IsAllowed);
+-            StringAssert.Contains(blocked.Message, "Index");
+-            Git(root, "restore", "--staged", "Demo.txt");
+-
+-            await File.WriteAllTextAsync(Path.Combine(root, ".env"), "secret=value");
+-            var secret = await new GitPublishService().CreatePreviewAsync(workspace,
+-                request with { Files = new[] { ".env" } });
+-            Assert.IsFalse(secret.IsAllowed);
+-            StringAssert.Contains(secret.Message, "gesperrt");
++        await File.WriteAllTextAsync(Path.Combine(root, "Demo.txt"), "changed");
++        var workspace = Workspace(root);
++        var request = new GitPublishRequest("ABC-GIT", new[] { "Demo.txt" }, "Demo", "origin", "main");
++        var beforeHead = Git(root, "rev-parse", "HEAD");
++        var preview = await new GitPublishService().CreatePreviewAsync(workspace, request);
++        Assert.IsTrue(preview.IsAllowed, preview.Message);
++        Assert.AreEqual(beforeHead, Git(root, "rev-parse", "HEAD"));
++        Assert.AreEqual(string.Empty, Git(root, "diff", "--cached", "--name-only"));
++
++        Git(root, "add", "Demo.txt");
++        var blocked = await new GitPublishService().CreatePreviewAsync(workspace, request);
++        Assert.IsFalse(blocked.IsAllowed);
++        StringAssert.Contains(blocked.Message, "Index");
++        Git(root, "restore", "--staged", "Demo.txt");
++
++        await File.WriteAllTextAsync(Path.Combine(root, ".env"), "secret=value");
++        var secret = await new GitPublishService().CreatePreviewAsync(workspace,
++            request with { Files = new[] { ".env" } });
++        Assert.IsFalse(secret.IsAllowed);
++        StringAssert.Contains(secret.Message, "gesperrt");
+         }
+-        finally { Directory.Delete(root, recursive: true); }
+     }
+ 
+     [TestMethod]
+@@ -112,29 +158,24 @@ public sealed class GitPublishServiceTests
+     {
+         var root = CreateRepository();
+         var bare = Path.Combine(Path.GetTempPath(), "ChatABC.Tests", Guid.NewGuid().ToString("N") + ".git");
+-        try
++        _temporaryRepositories.Add(bare);
+         {
+-            Git(root, "init", "--bare", bare);
+-            Git(root, "remote", "add", "origin", bare);
+-            await File.WriteAllTextAsync(Path.Combine(root, "Demo.txt"), "published");
+-            await File.WriteAllTextAsync(Path.Combine(root, "Unselected.txt"), "leave me");
+-            var workspace = Workspace(root);
+-            var request = new GitPublishRequest("ABC-GIT", new[] { "Demo.txt" }, "Publish demo", "origin", "main");
+-            var service = new GitPublishService();
+-            var preview = await service.CreatePreviewAsync(workspace, request);
+-            Assert.IsTrue(preview.IsAllowed, preview.Message);
+-            var commit = await service.CommitAsync(workspace, request, preview);
+-            Assert.AreEqual(GitPublishStatus.Committed, commit.Status, commit.Message);
+-            StringAssert.Contains(Git(root, "show", "--format=", "--name-only", "HEAD"), "Demo.txt");
+-            Assert.IsFalse(Git(root, "show", "--format=", "--name-only", "HEAD").Contains("Unselected.txt", StringComparison.Ordinal));
+-            var push = await service.PushAsync(workspace, request, commit);
+-            Assert.AreEqual(GitPublishStatus.Pushed, push.Status, push.Message);
+-            StringAssert.Contains(Git(root, "ls-remote", "origin", "refs/heads/main"), commit.CommitId!);
+-        }
+-        finally
+-        {
+-            Directory.Delete(root, recursive: true);
+-            if (Directory.Exists(bare)) Directory.Delete(bare, recursive: true);
++        Git(root, "init", "--bare", bare);
++        Git(root, "remote", "add", "origin", bare);
++        await File.WriteAllTextAsync(Path.Combine(root, "Demo.txt"), "published");
++        await File.WriteAllTextAsync(Path.Combine(root, "Unselected.txt"), "leave me");
++        var workspace = Workspace(root);
++        var request = new GitPublishRequest("ABC-GIT", new[] { "Demo.txt" }, "Publish demo", "origin", "main");
++        var service = new GitPublishService();
++        var preview = await service.CreatePreviewAsync(workspace, request);
++        Assert.IsTrue(preview.IsAllowed, preview.Message);
++        var commit = await service.CommitAsync(workspace, request, preview);
++        Assert.AreEqual(GitPublishStatus.Committed, commit.Status, commit.Message);
++        StringAssert.Contains(Git(root, "show", "--format=", "--name-only", "HEAD"), "Demo.txt");
++        Assert.IsFalse(Git(root, "show", "--format=", "--name-only", "HEAD").Contains("Unselected.txt", StringComparison.Ordinal));
++        var push = await service.PushAsync(workspace, request, commit);
++        Assert.AreEqual(GitPublishStatus.Pushed, push.Status, push.Message);
++        StringAssert.Contains(Git(root, "ls-remote", "origin", "refs/heads/main"), commit.CommitId!);
+         }
+     }
+ 
+@@ -143,53 +184,49 @@ public sealed class GitPublishServiceTests
+     {
+         var root = CreateRepository();
+         var bare = Path.Combine(Path.GetTempPath(), "ChatABC.Tests", Guid.NewGuid().ToString("N") + ".git");
+-        try
++        _temporaryRepositories.Add(bare);
+         {
+-            Git(root, "init", "--bare", bare);
+-            Git(root, "remote", "add", "origin", bare);
+-            Directory.CreateDirectory(Path.Combine(root, "ChatForge", "Controls"));
+-            var source = Path.Combine(root, "ChatForge", "Controls", "XGrid.cs");
+-            await File.WriteAllTextAsync(source, "public class XGrid { }\n");
+-            Git(root, "add", "ChatForge/Controls/XGrid.cs");
+-            Git(root, "commit", "-m", "track XGrid");
+-
+-            Directory.CreateDirectory(Path.Combine(root, "ChatForge.UI", "Controls"));
+-            await File.WriteAllTextAsync(Path.Combine(root, "ChatForge.UI", "Controls", "XGrid.cs"), "public class XGrid { }\n");
+-            File.Delete(source);
+-            Git(root, "config", "diff.renames", "true");
+-
+-            var request = new GitPublishRequest("ABC-GIT", new[]
+-            {
+-                "ChatForge/Controls/XGrid.cs",
+-                "ChatForge.UI/Controls/XGrid.cs"
+-            }, "Move XGrid", "origin", "main");
+-            var service = new GitPublishService();
+-            var preview = await service.CreatePreviewAsync(Workspace(root), request);
+-
+-            Assert.IsTrue(preview.IsAllowed, preview.Message);
+-            var commit = await service.CommitAsync(Workspace(root), request, preview);
+-
+-            Assert.AreEqual(GitPublishStatus.Committed, commit.Status, commit.Message);
+-            var committed = Git(root, "show", "--format=", "--no-renames", "--name-status", "HEAD")
+-                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+-            CollectionAssert.AreEquivalent(new[]
+-            {
+-                "D\tChatForge/Controls/XGrid.cs",
+-                "A\tChatForge.UI/Controls/XGrid.cs"
+-            }, committed);
+-        }
+-        finally
++        Git(root, "init", "--bare", bare);
++        Git(root, "remote", "add", "origin", bare);
++        Directory.CreateDirectory(Path.Combine(root, "ChatForge", "Controls"));
++        var source = Path.Combine(root, "ChatForge", "Controls", "XGrid.cs");
++        await File.WriteAllTextAsync(source, "public class XGrid { }\n");
++        Git(root, "add", "ChatForge/Controls/XGrid.cs");
++        Git(root, "commit", "-m", "track XGrid");
++
++        Directory.CreateDirectory(Path.Combine(root, "ChatForge.UI", "Controls"));
++        await File.WriteAllTextAsync(Path.Combine(root, "ChatForge.UI", "Controls", "XGrid.cs"), "public class XGrid { }\n");
++        File.Delete(source);
++        Git(root, "config", "diff.renames", "true");
++
++        var request = new GitPublishRequest("ABC-GIT", new[]
++        {
++            "ChatForge/Controls/XGrid.cs",
++            "ChatForge.UI/Controls/XGrid.cs"
++        }, "Move XGrid", "origin", "main");
++        var service = new GitPublishService();
++        var preview = await service.CreatePreviewAsync(Workspace(root), request);
++
++        Assert.IsTrue(preview.IsAllowed, preview.Message);
++        var commit = await service.CommitAsync(Workspace(root), request, preview);
++
++        Assert.AreEqual(GitPublishStatus.Committed, commit.Status, commit.Message);
++        var committed = Git(root, "show", "--format=", "--no-renames", "--name-status", "HEAD")
++            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
++        CollectionAssert.AreEquivalent(new[]
+         {
+-            Directory.Delete(root, recursive: true);
+-            if (Directory.Exists(bare)) Directory.Delete(bare, recursive: true);
++            "D\tChatForge/Controls/XGrid.cs",
++            "A\tChatForge.UI/Controls/XGrid.cs"
++        }, committed);
+         }
+     }
+ 
+     private static WorkspaceProfile Workspace(string root) => new("ABC-GIT", "Git test", root, null, null, DateTimeOffset.UtcNow);
+ 
+-    private static string CreateRepository()
++    private string CreateRepository()
+     {
+         var root = Path.Combine(Path.GetTempPath(), "ChatABC.Tests", Guid.NewGuid().ToString("N"));
++        _temporaryRepositories.Add(root);
+         Directory.CreateDirectory(root);
+         Git(root, "init", "-b", "main");
+         Git(root, "config", "user.email", "tests@example.invalid");
+diff --git a/Services/SolutionOverviewFormatter.cs b/Services/SolutionOverviewFormatter.cs
+index 11097c0..5236206 100644
+--- a/Services/SolutionOverviewFormatter.cs
++++ b/Services/SolutionOverviewFormatter.cs
+@@ -1,4 +1,5 @@
+ using System.Text;
++using System.Text.Json;
+ using System.Xml.Linq;
+ using ChatABC.Models;
+ 
+@@ -118,15 +119,56 @@ public static class SolutionOverviewFormatter
+         if (projects.Count == 0)
+         {
+             builder.AppendLine("- Keine .csproj-Datei im indexierten Workspace gefunden.");
+-            return;
+         }
+ 
+         foreach (var project in projects)
+         {
+             builder.AppendLine($"- `{project.RelativePath}`{DescribeProject(project.AbsolutePath)}");
+         }
++
++        foreach (var package in index.Files.Where(file =>
++                     string.Equals(file.FileName, "package.json", StringComparison.OrdinalIgnoreCase)))
++        {
++            var description = DescribePackage(package.AbsolutePath);
++            if (description is not null)
++            {
++                builder.AppendLine($"- `{package.RelativePath}` — {description}");
++            }
++        }
++    }
++
++    private static string? DescribePackage(string packagePath)
++    {
++        try
++        {
++            using var stream = File.OpenRead(packagePath);
++            using var document = JsonDocument.Parse(stream);
++            var root = document.RootElement;
++            if (root.ValueKind != JsonValueKind.Object)
++            {
++                return "package.json konnte nicht ausgewertet werden";
++            }
++
++            var technologies = new[] { (Name: "react", Label: "React"), (Name: "typescript", Label: "TypeScript"), (Name: "vite", Label: "Vite") }
++                .Where(technology => HasDependency(root, "dependencies", technology.Name) ||
++                                     HasDependency(root, "devDependencies", technology.Name))
++                .Select(technology => technology.Label)
++                .ToArray();
++            return technologies.Length == 0 ? null : string.Join(", ", technologies);
++        }
++        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
++        {
++            return "package.json konnte nicht ausgewertet werden";
++        }
+     }
+ 
++    private static bool HasDependency(JsonElement root, string section, string name) =>
++        root.TryGetProperty(section, out var dependencies) &&
++        dependencies.ValueKind == JsonValueKind.Object &&
++        dependencies.TryGetProperty(name, out var value) &&
++        value.ValueKind == JsonValueKind.String &&
++        !string.IsNullOrWhiteSpace(value.GetString());
++
+     private static string DescribeProject(string projectPath)
+     {
+         try

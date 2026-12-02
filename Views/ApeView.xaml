@@ -1,0 +1,168 @@
+<UserControl
+    x:Class="ChatABC.Views.ApeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="650"
+    d:DesignWidth="1100"
+    mc:Ignorable="d">
+
+    <Grid Background="{DynamicResource Brush.AppBackground}">
+        <Border
+            MaxWidth="820"
+            Margin="32"
+            Padding="34"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource Brush.WorkSurface}"
+            BorderBrush="{DynamicResource Brush.Separator}"
+            BorderThickness="1"
+            CornerRadius="14">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel HorizontalAlignment="Center">
+                    <Border
+                        Width="68"
+                        Height="68"
+                        HorizontalAlignment="Center"
+                        Background="{DynamicResource Brush.ApeNavigationActive}"
+                        CornerRadius="34">
+                        <iconPacks:PackIconMaterial
+                            Width="34"
+                            Height="34"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Kind="AccountOutline" />
+                    </Border>
+
+                    <TextBlock
+                        Margin="0,18,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="26"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource Brush.TextPrimary}"
+                        Text="Ape macht den Einstieg einfach." />
+
+                    <TextBlock
+                        MaxWidth="640"
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        FontSize="14"
+                        Foreground="{DynamicResource Brush.TextSecondary}"
+                        Text="Workspace wählen, Chat trainieren und danach direkt im Banana-/Coconut-Arbeitsbereich weitermachen." />
+                </StackPanel>
+
+                <Border
+                    Grid.Row="1"
+                    Margin="0,28,0,0"
+                    Padding="18"
+                    Background="{DynamicResource Brush.WorkSurfaceMuted}"
+                    CornerRadius="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <iconPacks:PackIconMaterial
+                            Width="24"
+                            Height="24"
+                            Margin="0,0,14,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource Brush.WarningAccent}"
+                            Kind="FolderOutline" />
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource Brush.TextPrimary}"
+                                Text="{Binding WorkspaceName}" />
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                TextTrimming="CharacterEllipsis"
+                                Foreground="{DynamicResource Brush.TextSecondary}"
+                                Text="{Binding WorkspacePath}"
+                                ToolTip="{Binding WorkspacePath}" />
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource Brush.TextSecondary}"
+                                Text="{Binding WorkspaceStatus}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid
+                    Grid.Row="2"
+                    Margin="0,24,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button
+                        Grid.Column="0"
+                        Padding="18,12"
+                        Command="{Binding ChooseWorkspaceCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial
+                                Width="20"
+                                Height="20"
+                                Margin="0,0,9,0"
+                                VerticalAlignment="Center"
+                                Kind="FolderPlusOutline" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="Workspace wählen" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        Grid.Column="2"
+                        Padding="18,12"
+                        Command="{Binding TrainChatCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial
+                                Width="20"
+                                Height="20"
+                                Margin="0,0,9,0"
+                                VerticalAlignment="Center"
+                                Kind="SchoolOutline" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="Chat trainieren" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="13"
+                    Foreground="{DynamicResource Brush.TextSecondary}"
+                    Text="Copy im Chat · Chat ABC prüft · Paste zurück in den Chat" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

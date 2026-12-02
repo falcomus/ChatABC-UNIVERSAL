@@ -1,0 +1,112 @@
+<Window
+    x:Class="ChatABC.Views.ExecScriptPopupWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ext="clr-namespace:ChatABC.Extensions"
+    Title="Exec Script"
+    Width="560"
+    Height="330"
+    Background="{DynamicResource Brush.WorkSurface}"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    Topmost="True"
+    WindowStartupLocation="Manual"
+    WindowStyle="SingleBorderWindow">
+
+    <Grid ext:GridEx.RowDef="78,*,64">
+
+        <Grid
+            Background="{DynamicResource Brush.HeaderBackground}"
+            ext:GridEx.ColDef="*,Auto">
+
+            <TextBlock
+                Margin="24,0,0,0"
+                VerticalAlignment="Center"
+                FontSize="21"
+                FontWeight="Bold"
+                Foreground="White"
+                Text="Exec Script" />
+
+            <TextBlock
+                Grid.Column="1"
+                Margin="0,0,24,0"
+                VerticalAlignment="Center"
+                Foreground="#DDFFFFFF"
+                Text="geprüfter Startblock" />
+
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="24,20" ext:GridEx.RowDef="Auto,Auto,Auto,Auto,*">
+
+            <TextBlock FontWeight="Bold" Text="Erkannte Startform" />
+
+            <TextBlock
+                Grid.Row="1"
+                Margin="0,5,0,0"
+                Foreground="{DynamicResource Brush.TextSecondary}"
+                Text="{Binding SourcePattern}" />
+
+            <Grid Grid.Row="2" Margin="0,16,0,0" ext:GridEx.ColDef="110,*">
+
+                <TextBlock FontWeight="Bold" Text="Skriptdatei" />
+
+                <TextBlock
+                    Grid.Column="1"
+                    FontWeight="SemiBold"
+                    Text="{Binding ScriptName}" />
+
+            </Grid>
+
+            <Grid Grid.Row="3" Margin="0,9,0,0" ext:GridEx.ColDef="110,*">
+
+                <TextBlock FontWeight="Bold" Text="Vollständiger Pfad" />
+
+                <TextBlock
+                    Grid.Column="1"
+                    FontFamily="Consolas"
+                    FontSize="12"
+                    Text="{Binding ScriptPath}"
+                    TextWrapping="Wrap" />
+
+            </Grid>
+
+            <Border
+                Grid.Row="4"
+                Margin="0,18,0,0"
+                Padding="12,9"
+                VerticalAlignment="Bottom"
+                Background="{DynamicResource Brush.WarningSurface}"
+                CornerRadius="5">
+
+                <TextBlock
+                    Text="PowerShell wird sichtbar und ohne erhöhte Rechte gestartet. Die Ausführung beginnt erst nach Deiner Bestätigung."
+                    TextWrapping="Wrap" />
+
+            </Border>
+
+        </Grid>
+
+        <Grid
+            Grid.Row="2"
+            Margin="24,0"
+            ext:GridEx.ColDef="*,Auto,Auto">
+
+            <Button
+                Grid.Column="1"
+                Margin="0,11,10,11"
+                Click="OnDismissClick"
+                Content="Schließen"
+                Style="{StaticResource SecondaryButtonStyle}" />
+
+            <Button
+                Grid.Column="2"
+                Margin="0,11,0,11"
+                Click="OnLaunchClick"
+                Content="Ausführen"
+                Style="{StaticResource PrimaryButtonStyle}" />
+
+        </Grid>
+
+    </Grid>
+
+</Window>

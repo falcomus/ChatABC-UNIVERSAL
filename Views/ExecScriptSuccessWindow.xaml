@@ -1,0 +1,65 @@
+<Window
+    x:Class="ChatABC.Views.ExecScriptSuccessWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ext="clr-namespace:ChatABC.Extensions"
+    Title="Exec Script erfolgreich"
+    Width="860"
+    Height="650"
+    MinWidth="680"
+    MinHeight="520"
+    ResizeMode="CanResizeWithGrip"
+    ShowInTaskbar="False"
+    WindowStartupLocation="CenterOwner">
+
+    <Grid
+        Background="{DynamicResource Brush.WorkSurface}"
+        ext:GridEx.RowDef="*,Auto,76">
+
+        <Image
+            Margin="18"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Source="/Assets/Branding/ExecScriptSuccess.png"
+            Stretch="Uniform" />
+
+        <TextBlock
+            Grid.Row="1"
+            Margin="24,4,24,0"
+            HorizontalAlignment="Center"
+            FontSize="20"
+            FontWeight="Bold"
+            Text="Skript wurde erfolgreich ausgeführt."
+            TextAlignment="Center" />
+
+        <Grid
+            Grid.Row="2"
+            Margin="24,0"
+            ext:GridEx.ColDef="*,Auto,Auto">
+
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="{DynamicResource Brush.TextSecondary}"
+                Text="Die Ziel-App startet nur nach ausdrücklichem Klick." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,15,10,15"
+                Click="OnOkClick"
+                Content="OK"
+                Style="{StaticResource SecondaryButtonStyle}" />
+
+            <Button
+                Grid.Column="2"
+                Margin="0,15,0,15"
+                Click="OnStartApplicationClick"
+                Content="App starten"
+                Style="{StaticResource PrimaryButtonStyle}"
+                Visibility="{Binding CanStartApplication, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        </Grid>
+
+    </Grid>
+
+</Window>

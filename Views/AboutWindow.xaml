@@ -1,0 +1,46 @@
+<Window x:Class="ChatABC.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ext="clr-namespace:ChatABC.Extensions"
+        Title="Über Chat ABC"
+        Width="1040"
+        Height="760"
+        MinWidth="760"
+        MinHeight="560"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        KeyDown="OnWindowKeyDown">
+    <Grid Background="{StaticResource Brush.Window}" ext:GridEx.RowDef="*,Auto">
+
+        <ScrollViewer Grid.Row="0"
+                      Margin="12"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <Image Source="/Assets/Branding/About.png"
+                   Stretch="Uniform"
+                   MouseLeftButtonDown="OnWindowMouseLeftButtonDown" />
+        </ScrollViewer>
+
+        <Grid Grid.Row="1"
+              Margin="20,0,20,20"
+              ext:GridEx.ColDef="*,Auto">
+
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold"
+                           Text="Chat ABC nutzte Chat ABC, um Chat ABC zu entwickeln." />
+                <TextBlock Margin="0,3,0,0"
+                           Foreground="{StaticResource Brush.TextSecondary}"
+                           Text="Andere Tools liefern Demos. Dieses lieferte sich selbst. 🥥🚀" />
+            </StackPanel>
+
+
+            <Button Grid.Column="1"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Click="OnCloseButtonClick"
+                    Content="Schließen" />
+        </Grid>
+    </Grid>
+</Window>

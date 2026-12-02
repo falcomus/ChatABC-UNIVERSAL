@@ -1,0 +1,45 @@
+{
+  "format": "chatabc-update/v1",
+  "workspaceId": "ABC-83200B57",
+  "repository": "C:\\Falkenstein\\#EIGENE PROJEKTE\\CHAT ABC - REACT",
+  "expectedBranch": "fix/mixed-dotnet-npm-verification",
+  "packageId": "download-watcher-npm-dedup-20261130",
+  "description": "PS1-Download-Erkennung, periodischer Abgleich, npm-Sammelskripte ohne redundante Einzelprüfungen, Training und Regressionstests",
+  "files": [
+    {
+      "path": "App.xaml.cs",
+      "expectedSha256": "f66b20345fb2128aa51e3ab8f91673ba3e2ffd63d42c17800d772d94788f211d",
+      "newSha256": "1279ad4e66858800665edf372141f815479a3b34dbefc59777f56dc36525e0a7"
+    },
+    {
+      "path": "ChatABC.Tests/ChangePackageProtocolTests.cs",
+      "expectedSha256": "53bab1ca8c513d13360ef736f579bcf0218c7389baf42c789e9d2ffe21b04a2a",
+      "newSha256": "20f43ece49302b95bf70b1c3d646c6291f503d2c066e33e61dc315cdae9c020f"
+    },
+    {
+      "path": "Services/ChatCapabilityManifestFormatter.cs",
+      "expectedSha256": "da3b98bd5b528f127050d8f20eb0d3976f9bb0c0defffdbf37e871761b89334e",
+      "newSha256": "18cd9793285e7603736c71e5eae6a04fcce03937155fa9cf931d17bf7e70cfa5"
+    },
+    {
+      "path": "Services/NpmVerificationService.cs",
+      "expectedSha256": "070ab26f65dbc03057a0e932a76311fd17e03b8757e16dda8e2ee148a61a70ba",
+      "newSha256": "6e0a66e89f3984135f8856cdd131baacdadd33d3b33fa65c92532236683deb80"
+    },
+    {
+      "path": "Services/UpdatePackageDownloadWatcher.cs",
+      "expectedSha256": "b807cc813d9d6d5acb79444d708a716e3a2c34f10ee4d64e0d05f14571bdbaa5",
+      "newSha256": "4610d5ae3d0f7413b1d4b91d103b067922807dec3e7bdfa1040affd1d7aa7b51"
+    },
+    {
+      "path": "Testing/Phase1SelfTest.cs",
+      "expectedSha256": "0946545a70bec3dc59f3d6920f20c2d23d9aad68e28cc4deec98eae08d249fce",
+      "newSha256": "8331a86c1cde1046100ecd3e74515c5d4a92ae74d39fe80dd1526b63880efddf"
+    },
+    {
+      "path": "ViewModels/MainViewModel.cs",
+      "expectedSha256": "7538602b743490a62a02942c3179e139e5c4ad716685102d312078c45cbd7273",
+      "newSha256": "56d2dddaeff4b4848c93c0b0529ac6fde59e70fac0fa445e07e6b11ed19deeb3"
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+<Window
+    x:Class="ChatABC.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ext="clr-namespace:ChatABC.Extensions"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="clr-namespace:ChatABC.Views"
+    Title="Chat ABC"
+    Width="1440"
+
+    Height="900"
+    MinWidth="1120"
+    MinHeight="720"
+    ShowInTaskbar="False"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+
+    <Window.InputBindings>
+        <KeyBinding
+            Key="V"
+            Command="{Binding PasteFromClipboardCommand}"
+            Modifiers="Control" />
+    </Window.InputBindings>
+
+    <Grid ext:GridEx.RowDef="70,64,*,34" Background="{DynamicResource Brush.AppBackground}">
+
+        <!--  Header  -->
+        <Grid
+            Grid.Row="0"
+            ext:GridEx.ColDef="Auto,*,Auto"
+            Background="{DynamicResource Brush.HeaderBackground}">
+
+            <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                <TextBlock
+                    Margin="0,-5,0,0"
+                    FontSize="22"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource Brush.HeaderForeground}"
+                    Text="Chat ABC" />
+                <TextBlock
+                    Margin="0,5,0,0"
+                    FontSize="12"
+                    Foreground="#DDFFFFFF"
+                    Text="As easy as One, Two, Three" />
+            </StackPanel>
+
+            <Border
+                Grid.Column="1"
+                MinWidth="240"
+                Margin="0 15"
+                CornerRadius="8"
+                MaxWidth="560"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource Brush.WarningAccent}"
+                BorderBrush="{DynamicResource Brush.WarningAccent}">
+                <Button
+                    Margin="4,4"
+                    Padding="16,7"
+                    Background="{DynamicResource Brush.WarningAccent}"
+                    BorderBrush="{DynamicResource Brush.WarningAccent}"
+                    Command="{Binding ShowApeCommand}"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    ToolTip="{Binding ActiveWorkspaceToolTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial
+                            Width="18"
+                            Height="18"
+                            Margin="0,0,9,0"
+                            VerticalAlignment="Center"
+                            Kind="FolderOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding ActiveWorkspaceBadgeText}" />
+                    </StackPanel>
+                </Button>
+            </Border>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Margin="0,0,12,0" Padding="12,7" VerticalAlignment="Center"
+                        Command="{Binding CopyConnectionCommand}" Content="Verbindung kopieren"
+                        ToolTip="{Binding BootstrapId}" />
+                <Button
+                    Margin="0,0,15,0"
+                    Padding="14,10"
+                    VerticalAlignment="Center"
+                    Command="{Binding ShowAboutCommand}"
+                    Style="{StaticResource HeaderActionButtonStyle}"
+                    ToolTip="Über Chat ABC">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial
+                            Width="18"
+                            Height="18"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Kind="InformationOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="Über Chat ABC" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!--  Reduzierte Navigation  -->
+        <Grid Grid.Row="1" ext:GridEx.RowDef="*,2">
+            <Grid ext:GridEx.ColDef="*,*">
+
+                <Button Grid.Column="0" Command="{Binding ShowApeCommand}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource SectionNavigationButtonStyle}" TargetType="Button">
+                            <Setter Property="Background" Value="{DynamicResource Brush.ApeNavigationIdle}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsApeSelected}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.ApeNavigationActive}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.ApeNavigationIndicator}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,5" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel
+                        Margin="28,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial
+                            Width="22"
+                            Height="22"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            Kind="AccountOutline" />
+                        <StackPanel>
+                            <TextBlock
+                                FontSize="17"
+                                FontWeight="Bold"
+                                Text="A · Ape" />
+                            <TextBlock
+                                Margin="0,3,0,0"
+                                FontSize="12"
+                                Opacity="0.74"
+                                Text="Workspace wählen und Chat trainieren" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1" Command="{Binding ShowBananaCommand}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource SectionNavigationButtonStyle}" TargetType="Button">
+                            <Setter Property="Background" Value="{DynamicResource Brush.BananaNavigationIdle}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBananaSelected}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.BananaNavigationActive}" />
+                                    <Setter Property="Foreground" Value="#3A2A00" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BananaNavigationIndicator}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,5" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsCoconutSelected}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.BananaNavigationActive}" />
+                                    <Setter Property="Foreground" Value="#3A2A00" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BananaNavigationIndicator}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,5" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel
+                        Margin="28,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial
+                            Width="22"
+                            Height="22"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            Kind="HammerWrench" />
+                        <StackPanel>
+                            <TextBlock
+                                FontSize="17"
+                                FontWeight="Bold"
+                                Text="B / C · Banana / Coconut" />
+                            <TextBlock
+                                Margin="0,3,0,0"
+                                FontSize="12"
+                                Opacity="0.74"
+                                Text="Kontext, Patch, Build, Tests und Skripte" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Rectangle Grid.Row="1" Fill="{DynamicResource Brush.NavigationRule}" />
+        </Grid>
+
+        <!--  Gemeinsame Arbeitsfläche  -->
+        <Grid Grid.Row="2">
+            <views:ApeView DataContext="{Binding Ape}">
+                <views:ApeView.Style>
+                    <Style TargetType="views:ApeView">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding DataContext.IsApeSelected, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </views:ApeView.Style>
+            </views:ApeView>
+
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBananaSelected}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCoconutSelected}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+
+                <Border
+                    Background="{DynamicResource Brush.WorkSurface}"
+                    BorderBrush="{DynamicResource Brush.Separator}"
+                    BorderThickness="1,1,1,0">
+                    <views:CoconutView DataContext="{Binding Coconut}" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!--  Status  -->
+        <Grid
+            Grid.Row="3"
+            ext:GridEx.ColDef="Auto,*,Auto"
+            Background="{DynamicResource Brush.WorkSurfaceMuted}">
+            <Rectangle
+                Grid.ColumnSpan="3"
+                Height="1"
+                VerticalAlignment="Top"
+                Fill="{DynamicResource Brush.Separator}" />
+            <TextBlock
+                Margin="18,0,0,0"
+                VerticalAlignment="Center"
+                FontWeight="Bold"
+                Foreground="{DynamicResource Brush.Success}"
+                Text="●" />
+            <TextBlock
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="{DynamicResource Brush.TextSecondary}"
+                Text="{Binding ActivityText}" />
+            <StackPanel
+                Grid.Column="2"
+                Margin="0,0,18,0"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ProgressBar
+                    Width="90"
+                    Height="5"
+                    IsIndeterminate="True" />
+                <TextBlock
+                    Margin="10,0,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource Brush.TextSecondary}"
+                    Text="{Binding BusyText}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
